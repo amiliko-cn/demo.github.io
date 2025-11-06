@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Studio - Apple Style</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      background: #000;
+      color: #f5f5f7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 背景渐变 */
+    .bg-gradient {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(255, 68, 153, 0.3), transparent 50%),
+      radial-gradient(circle at 40% 20%, rgba(52, 199, 89, 0.2), transparent 50%);
+      z-index: -1;
+      animation: gradientShift 15s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.8; }
+    }
+
+    /* 导航栏 */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.1);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    nav .logo {
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+    }
+
+    /* 容器 */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 80px 20px 40px;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 60px 0 80px;
+    }
+
+    .hero h1 {
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      line-height: 1.07;
+      margin-bottom: 16px;
+      background: linear-gradient(90deg, #f5f5f7, #86868b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 28px;
+      font-weight: 400;
+      color: #a1a1a6;
+      letter-spacing: -0.5px;
+      line-height: 1.14;
+    }
+
+    /* 音乐播放器 */
+    .music-player {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: saturate(180%) blur(40px);
+      -webkit-backdrop-filter: saturate(180%) blur(40px);
+      border-radius: 20px;
+      padding: 40px;
+      margin: 60px auto;
+      max-width: 480px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .album-art {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .album-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .music-player:hover .album-art img {
+      transform: scale(1.05);
+    }
+
+    .song-info {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .song-info h3 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+      color: #f5f5f7;
+    }
+
+    .song-info p {
+      font-size: 17px;
+      color: #86868b;
+      font-weight: 400;
+    }
+
+    /* 进度条 */
+    .progress-section {
+      margin: 24px 0;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      background: #f5f5f7;
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.1s linear;
+      position: relative;
+    }
+
+    .progress::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 12px;
+      background: #f5f5f7;
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .progress-bar:hover .progress::after {
+      opacity: 1;
+    }
+
+    .time-display {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #86868b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 控制按钮 */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      margin: 32px 0;
+    }
+
+    .control-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #f5f5f7;
+      transition: all 0.2s ease;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .control-btn:hover {
+      transform: scale(1.1);
+      opacity: 0.7;
+    }
+
+    .control-btn:active {
+      transform: scale(0.95);
+    }
+
+    .play-pause-btn {
+      width: 64px;
+      height: 64px;
+      background: #f5f5f7;
+      border-radius: 50%;
+      color: #000;
+      box-shadow: 0 4px 20px rgba(245, 245, 247, 0.3);
+    }
+
+    .play-pause-btn:hover {
+      background: #fff;
+      transform: scale(1.05);
+    }
+
+    /* 播放列表 */
+    .playlist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .playlist-item {
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 15px;
+      color: #a1a1a6;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .playlist-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .playlist-item.active {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #f5f5f7;
+    }
+
+    .playlist-item::before {
+      content: '♪';
+      font-size: 18px;
+      opacity: 0.5;
+    }
+
+    .playlist-item.active::before {
+      opacity: 1;
+      animation: pulse 1.5s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Section 标题 */
+    .section-title {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      text-align: center;
+      margin: 80px 0 48px;
+      color: #f5f5f7;
+    }
+
+    /* 海报网格 */
+    .poster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 80px;
+    }
+
+    .poster-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .poster-card:hover {
+      transform: translateY(-8px);
+    }
+
+    .poster-card img {
+      width: 100%;
+      height: 400px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .poster-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 24px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+      transform: translateY(100%);
+      transition: transform 0.3s ease;
+    }
+
+    .poster-card:hover .poster-overlay {
+      transform: translateY(0);
+    }
+
+    .poster-overlay h3 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #f5f5f7;
+    }
+
+    .poster-overlay p {
+      font-size: 15px;
+      color: #a1a1a6;
+      line-height: 1.4;
+    }
+
+    /* 订阅区域 */
+    .newsletter {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: saturate(180%) blur(40px);
+      -webkit-backdrop-filter: saturate(180%) blur(40px);
+      border-radius: 20px;
+      padding: 64px 48px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin: 80px 0;
+    }
+
+    .newsletter h2 {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+      color: #f5f5f7;
+    }
+
+    .newsletter .subtitle {
+      font-size: 21px;
+      color: #a1a1a6;
+      margin-bottom: 32px;
+      font-weight: 400;
+    }
+
+    .subscribe-form {
+      display: flex;
+      gap: 12px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .subscribe-form input {
+      flex: 1;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 980px;
+      font-size: 17px;
+      color: #f5f5f7;
+      outline: none;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .subscribe-form input::placeholder {
+      color: #86868b;
+    }
+
+    .subscribe-form input:focus {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .subscribe-form button {
+      padding: 14px 32px;
+      background: #0071e3;
+      color: #fff;
+      border: none;
+      border-radius: 980px;
+      font-size: 17px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .subscribe-form button:hover {
+      background: #0077ed;
+    }
+
+    .subscribe-form button:active {
+      transform: scale(0.98);
+    }
+
+    .subscribe-form button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .message {
+      margin-top: 20px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      display: none;
+    }
+
+    .message.success {
+      background: rgba(52, 199, 89, 0.15);
+      color: #34c759;
+      border: 1px solid rgba(52, 199, 89, 0.3);
+    }
+
+    .message.error {
+      background: rgba(255, 69, 58, 0.15);
+      color: #ff453a;
+      border: 1px solid rgba(255, 69, 58, 0.3);
+    }
+
+    .privacy-note {
+      margin-top: 20px;
+      font-size: 13px;
+      color: #86868b;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: #86868b;
+      font-size: 13px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 40px;
+      }
+
+      .hero p {
+        font-size: 21px;
+      }
+
+      .section-title {
+        font-size: 32px;
+      }
+
+      .music-player {
+        padding: 24px;
+      }
+
+      .newsletter {
+        padding: 40px 24px;
+      }
+
+      .newsletter h2 {
+        font-size: 32px;
+      }
+
+      .subscribe-form {
+        flex-direction: column;
+      }
+
+      .subscribe-form button {
+        width: 100%;
+      }
+    }
+
+    /* 加载动画 */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    /* ===== Apple-style Overrides (visual only) ===== */
+    :root{
+      --bg:#0b0b0c; --layer-1:#111214; --layer-2:#161719;
+      --text:#f5f5f7; --muted:#a1a1a6;
+      --border:rgba(255,255,255,0.08); --border-strong:rgba(255,255,255,0.16);
+      --accent:#0a84ff; --ring:rgba(10,132,255,0.35);
+      --elev-shadow:0 8px 24px rgba(0,0,0,0.35);
+    }
+
+    body{ background:var(--bg); color:var(--text); }
+
+    .bg-gradient{ display:none !important; }
+
+    nav{
+      background:rgba(0,0,0,.6);
+      backdrop-filter:blur(12px) saturate(160%);
+      -webkit-backdrop-filter:blur(12px) saturate(160%);
+      border-bottom:1px solid var(--border);
+    }
+    nav .logo{ font-size:17px; font-weight:600; letter-spacing:-.2px; color:var(--text); }
+
+    .hero h1{
+      color:var(--text) !important;
+      background:none !important;
+      -webkit-background-clip:initial !important;
+      background-clip:initial !important;
+      -webkit-text-fill-color:currentColor !important;
+      margin-bottom:12px;
+    }
+    .hero p{ color:var(--muted); }
+
+    .music-player{
+      background:var(--layer-1);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:32px;
+      margin:48px auto;
+      max-width:480px;
+      box-shadow:var(--elev-shadow);
+      backdrop-filter:none !important;
+      -webkit-backdrop-filter:none !important;
+    }
+    .album-art{ margin-bottom:24px; border:1px solid var(--border); box-shadow:none; }
+    .music-player:hover .album-art img{ transform:scale(1.02); }
+
+    .progress-section{ margin:20px 0; }
+    .progress-bar{ height:3px; background:var(--border); border-radius:999px; }
+    .progress{ background:var(--accent); }
+    .progress::after{ width:10px; height:10px; background:var(--accent); opacity:0; }
+    .progress-bar:hover .progress::after{ opacity:1; }
+    .time-display{ color:var(--muted); }
+
+    .controls{ gap:24px; margin:24px 0; }
+    .control-btn{
+      width:40px; height:40px; border-radius:999px;
+      background:var(--layer-1); border:1px solid var(--border);
+      color:var(--text); padding:0; box-shadow:none; transform:none;
+    }
+    .control-btn:hover{ background:var(--layer-2); border-color:var(--border-strong); opacity:1; transform:none; }
+    .control-btn:active{ transform:scale(0.98); }
+
+    .play-pause-btn{
+      width:56px; height:56px; border-radius:999px;
+      background:var(--text); color:#000; border:1px solid var(--border);
+      box-shadow:none;
+    }
+    .play-pause-btn:hover{ background:#fff; transform:none; }
+
+    .playlist-item{
+      background:transparent; border:1px solid var(--border); color:var(--muted);
+    }
+    .playlist-item:hover{
+      background:var(--layer-1); border-color:var(--border-strong); color:var(--text);
+    }
+    .playlist-item.active{
+      background:var(--layer-1); border-color:var(--accent); color:var(--text);
+    }
+    .playlist-item::before{ content:none !important; }
+    .playlist-item.active::before{ animation:none !important; }
+
+    .section-title{ color:var(--text); }
+
+    .poster-card:hover{ transform:translateY(-4px); }
+    .poster-overlay{
+      background:linear-gradient(to top, rgba(0,0,0,.6), transparent);
+    }
+
+    .newsletter{
+      background:var(--layer-1);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:48px 32px;
+      margin:64px 0;
+      backdrop-filter:none !important;
+      -webkit-backdrop-filter:none !important;
+    }
+    .newsletter h2{ color:var(--text); }
+    .newsletter .subtitle{ color:var(--muted); }
+
+    .subscribe-form input{
+      background:var(--layer-1);
+      border:1px solid var(--border);
+      border-radius:12px;
+    }
+    .subscribe-form input:focus{
+      border-color:var(--border-strong);
+      box-shadow:0 0 0 4px var(--ring);
+    }
+    .subscribe-form button{
+      background:var(--accent);
+      border-radius:12px;
+    }
+    .subscribe-form button:hover{ filter:brightness(1.05); }
+
+    /* ===== Apple-style Line Weight Tweaks ===== */
+    :root{
+      --bg:#0d0e10;         /* slightly lighter bg */
+      --layer-1:#141519;    /* slightly lighter card */
+      --layer-2:#191b20;    /* slightly lighter hover */
+      --border:rgba(255,255,255,0.16);        /* stronger hairline */
+      --border-strong:rgba(255,255,255,0.32); /* stronger emphasis */
+      --ring:rgba(10,132,255,0.45);           /* stronger focus ring */
+    }
+
+    nav{ border-bottom:1px solid var(--border-strong) !important; }
+    .music-player{ border:1px solid var(--border-strong) !important; }
+    .album-art{ border:1px solid var(--border-strong) !important; }
+    .control-btn{ border:1px solid var(--border-strong) !important; }
+    .playlist-item{ border:1px solid var(--border-strong) !important; }
+    .newsletter{ border:1px solid var(--border-strong) !important; }
+    .subscribe-form input{ border:1px solid var(--border-strong) !important; }
+    footer{ border-top:1px solid var(--border-strong) !important; }
+
+    /* Make progress track a bit brighter for visibility */
+    .progress-bar{ background:rgba(255,255,255,0.25) !important; }
+  </style>
+</head>
+<body>
+
+<!-- 导航栏 -->
+<nav>
+  <div class="logo">Music Studio</div>
+</nav>
+
+<div class="container">
+  <!-- Hero Section -->
+  <section class="hero fade-in">
+    <h1>音乐，触动心灵</h1>
+    <p>探索美妙的旋律世界</p>
+  </section>
+
+  <!-- 音乐播放器 -->
+  <section class="music-player fade-in">
+    <div class="album-art">
+      <img id="albumCover" src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=600&q=80" alt="Album Cover">
+    </div>
+
+    <div class="song-info">
+      <h3 id="songTitle">夜色温柔</h3>
+      <p id="songArtist">独立音乐人</p>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-bar" id="progressBar">
+        <div class="progress" id="progress"></div>
+      </div>
+      <div class="time-display">
+        <span id="currentTime">0:00</span>
+        <span id="duration">0:00</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="control-btn" id="prevBtn" aria-label="Previous">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor">
+          <path d="M4 4h3v20H4V4zm4 10l13 9V5z"/>
+        </svg>
+      </button>
+
+      <button class="control-btn play-pause-btn" id="playBtn" aria-label="Play">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" id="playIcon">
+          <path d="M8 5v18l14-9z"/>
+        </svg>
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" id="pauseIcon" style="display: none;">
+          <path d="M8 5h4v18H8V5zm8 0h4v18h-4V5z"/>
+        </svg>
+      </button>
+
+      <button class="control-btn" id="nextBtn" aria-label="Next">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor">
+          <path d="M21 24h-3V4h3v20zM7 14l13-9v18z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="playlist">
+      <div class="playlist-item active" data-index="0">夜色温柔</div>
+      <div class="playlist-item" data-index="1">星光漫步</div>
+      <div class="playlist-item" data-index="2">梦境回响</div>
+    </div>
+
+    <audio id="audio"></audio>
+  </section>
+
+  <!-- 海报展示 -->
+  <h2 class="section-title">专辑视觉</h2>
+  <div class="poster-grid">
+    <div class="poster-card">
+      <img src="https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=600&q=80" alt="夜色温柔">
+      <div class="poster-overlay">
+        <h3>夜色温柔</h3>
+        <p>在夜色中感受温柔的旋律</p>
+      </div>
+    </div>
+    <div class="poster-card">
+      <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&q=80" alt="星光漫步">
+      <div class="poster-overlay">
+        <h3>星光漫步</h3>
+        <p>与星光共舞的浪漫时刻</p>
+      </div>
+    </div>
+    <div class="poster-card">
+      <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=600&q=80" alt="梦境回响">
+      <div class="poster-overlay">
+        <h3>梦境回响</h3>
+        <p>梦境中回荡的美妙音符</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 邮件订阅 -->
+  <section class="newsletter">
+    <h2>保持联系</h2>
+    <p class="subtitle">第一时间获取新歌发布通知</p>
+    <form class="subscribe-form" id="subscribeForm">
+      <input
+              type="email"
+              id="emailInput"
+              placeholder="输入你的邮箱地址"
+              required
+              autocomplete="email"
+      >
+      <button type="submit" id="subscribeBtn">订阅</button>
+    </form>
+    <div class="message" id="message"></div>
+    <p class="privacy-note">我们尊重你的隐私，绝不会分享你的信息</p>
+  </section>
+</div>
+
+<!-- EmailJS SDK -->
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<script>
+  // ========== EmailJS 配置 ==========
+  (function(){
+    emailjs.init("l-eL1Dn8cS0PEf8A9"); // 👈 替换成你的 Public Key
+  })();
+
+  const SERVICE_ID = 'service_fqsu4xv';    // 👈 替换成你的 Service ID
+  const TEMPLATE_ID = 'template_8h6xwif';  // 👈 替换成你的 Template ID
+
+  // ========== 音乐播放器 ==========
+  const songs = [
+    {
+      title: "夜色温柔",
+      artist: "Singer",
+      audio: "audio/song1.mp3",
+      cover: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=600&q=80"
+    },
+    {
+      title: "星光漫步",
+      artist: "Singer",
+      audio: "audio/song2.mp3",
+      cover: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&q=80"
+    },
+    {
+      title: "梦境回响",
+      artist: "Singer",
+      audio: "audio/song3.mp3",
+      cover: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=600&q=80"
+    }
+  ];
+
+  let currentSongIndex = 0;
+  let isPlaying = false;
+
+  const audio = document.getElementById('audio');
+  const playBtn = document.getElementById('playBtn');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const playIcon = document.getElementById('playIcon');
+  const pauseIcon = document.getElementById('pauseIcon');
+  const progress = document.getElementById('progress');
+  const progressBar = document.getElementById('progressBar');
+  const currentTimeEl = document.getElementById('currentTime');
+  const durationEl = document.getElementById('duration');
+  const songTitle = document.getElementById('songTitle');
+  const songArtist = document.getElementById('songArtist');
+  const albumCover = document.getElementById('albumCover');
+  const playlistItems = document.querySelectorAll('.playlist-item');
+
+  function loadSong(index) {
+    currentSongIndex = index;
+    const song = songs[index];
+
+    audio.src = song.audio;
+    songTitle.textContent = song.title;
+    songArtist.textContent = song.artist;
+    albumCover.src = song.cover;
+
+    playlistItems.forEach((item, i) => {
+      item.classList.toggle('active', i === index);
+    });
+  }
+
+  function togglePlay() {
+    if (isPlaying) {
+      audio.pause();
+    } else {
+      audio.play();
+    }
+  }
+
+  function playNext() {
+    currentSongIndex = (currentSongIndex + 1) % songs.length;
+    loadSong(currentSongIndex);
+    audio.play();
+  }
+
+  function playPrev() {
+    currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length;
+    loadSong(currentSongIndex);
+    audio.play();
+  }
+
+  function updateProgress() {
+    const percent = (audio.currentTime / audio.duration) * 100;
+    progress.style.width = percent + '%';
+    currentTimeEl.textContent = formatTime(audio.currentTime);
+  }
+
+  function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  progressBar.addEventListener('click', (e) => {
+    const width = progressBar.clientWidth;
+    const clickX = e.offsetX;
+    const duration = audio.duration;
+    audio.currentTime = (clickX / width) * duration;
+  });
+
+  audio.addEventListener('play', () => {
+    isPlaying = true;
+    playIcon.style.display = 'none';
+    pauseIcon.style.display = 'block';
+  });
+
+  audio.addEventListener('pause', () => {
+    isPlaying = false;
+    playIcon.style.display = 'block';
+    pauseIcon.style.display = 'none';
+  });
+
+  audio.addEventListener('timeupdate', updateProgress);
+  audio.addEventListener('loadedmetadata', () => {
+    durationEl.textContent = formatTime(audio.duration);
+  });
+  audio.addEventListener('ended', playNext);
+
+  playBtn.addEventListener('click', togglePlay);
+  prevBtn.addEventListener('click', playPrev);
+  nextBtn.addEventListener('click', playNext);
+
+  playlistItems.forEach((item, index) => {
+    item.addEventListener('click', () => {
+      loadSong(index);
+      audio.play();
+    });
+  });
+
+  loadSong(0);
+
+  // ========== 邮件订阅 ==========
+  const subscribeForm = document.getElementById('subscribeForm');
+  const emailInput = document.getElementById('emailInput');
+  const subscribeBtn = document.getElementById('subscribeBtn');
+  const message = document.getElementById('message');
+
+  subscribeForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = emailInput.value;
+
+    if (!validateEmail(email)) {
+      showMessage('error', '请输入有效的邮箱地址');
+      return;
+    }
+
+    subscribeBtn.disabled = true;
+    subscribeBtn.textContent = '发送中...';
+    message.style.display = 'none';
+
+    try {
+      await emailjs.send(SERVICE_ID, TEMPLATE_ID, {
+        user_email: email,
+        to_email: email,
+        from_name: 'Music Studio'
+      });
+
+      showMessage('success', `订阅成功！欢迎邮件已发送到 ${email}`);
+      emailInput.value = '';
+      saveSubscriber(email);
+
+    } catch (error) {
+      console.error('发送失败:', error);
+      showMessage('error', '订阅失败，请稍后重试');
+    } finally {
+      subscribeBtn.disabled = false;
+      subscribeBtn.textContent = '订阅';
+    }
+  });
+
+  function showMessage(type, text) {
+    message.className = `message ${type}`;
+    message.textContent = text;
+    message.style.display = 'block';
+
+    setTimeout(() => {
+      message.style.display = 'none';
+    }, 5000);
+  }
+
+  function validateEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  function saveSubscriber(email) {
+    let subscribers = JSON.parse(localStorage.getItem('subscribers') || '[]');
+    if (!subscribers.includes(email)) {
+      subscribers.push({
+        email: email,
+        subscribedAt: new Date().toISOString()
+      });
+      localStorage.setItem('subscribers', JSON.stringify(subscribers));
+    }
+  }
+
+  // 平滑滚动动画
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -100px 0px'
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('fade-in');
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.poster-card, .newsletter').forEach(el => {
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
+
+
